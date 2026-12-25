@@ -1,0 +1,6 @@
+/dist
+/node_modules
+local.settings.json
+.idea/
+.vscode/
+.DS_Store

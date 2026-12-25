@@ -1,0 +1,9 @@
+# What `func azure functionapp publish` leaves out of the package
+.*
+*.md
+Dockerfile
+eslint.config.js
+tsconfig*.json
+local.settings.json
+src
+test
