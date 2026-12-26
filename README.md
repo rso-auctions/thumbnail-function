@@ -101,7 +101,7 @@ package gets its Linux variant:
 
 ```shell
 npm ci && npm run build
-rm -rf package && mkdir package && cp -r dist host.json package.json package-lock.json package/
+rm -rf package package.zip && mkdir package && cp -r dist host.json package.json package-lock.json package/
 (cd package && npm ci --omit=dev --os=linux --cpu=x64 --libc=glibc && zip -qr ../package.zip .)
 az functionapp deployment source config-zip -g rso-photos-rg -n <name from terraform output> --src package.zip
 ```
