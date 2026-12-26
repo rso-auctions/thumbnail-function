@@ -3,7 +3,7 @@
 Azure Function of the auction platform (course RSO 2026/27, FRI UL). It turns every uploaded photo of an item into the
 two sizes that the web app shows.
 
-> Status: runs locally in Docker Compose. The Azure resources and the deployment come next.
+> Status: runs in Azure (since 2026-12-26) and locally in Docker Compose.
 
 ## What it does
 
@@ -64,7 +64,7 @@ setting of the function app.
 | `PhotosStorage__blobServiceUri` | used instead of the above in Azure: the account's address. The function signs in with its managed identity, so there is no key | not set |
 | `PhotosStorage__queueServiceUri` | in Azure also the address of the account's queues, for `webjobs-blobtrigger-poison` | not set |
 | `PHOTOS_TRIGGER` | `scan` or not set (Event Grid) | `scan` |
-| `AzureWebJobsStorage` | storage for the host's own records; in Azure `AzureWebJobsStorage__accountName`, again without a key | Azurite |
+| `AzureWebJobsStorage` | storage for the host's own records; in Azure `AzureWebJobsStorage__blobServiceUri` and `__queueServiceUri`, again without a key. The setting itself must not exist there, not even empty: the host would then ignore the addresses | Azurite |
 
 On the photos account the identity needs the roles *Storage Blob Data Owner* and *Storage Queue Data Contributor*.
 
@@ -95,7 +95,15 @@ docker compose -f ../platform/compose/compose.yaml logs -f thumbnail-function
 | [`src/sizes.ts`](src/sizes.ts) | the sizes, made with [sharp](https://sharp.pixelplumbing.com) |
 | [`src/storage.ts`](src/storage.ts) | connection to Blob Storage |
 
-**Packaging for Azure.** sharp has native code. On a Mac, install the Linux variant before making a package:
-`npm ci --omit=dev --os=linux --cpu=x64 --libc=glibc`.
+**Deploying to Azure.** The resources come from Terraform
+([`platform/terraform`](https://github.com/rso-auctions/platform/tree/dev/terraform)). sharp has native code, so the
+package gets its Linux variant:
+
+```shell
+npm ci && npm run build
+rm -rf package && mkdir package && cp -r dist host.json package.json package-lock.json package/
+(cd package && npm ci --omit=dev --os=linux --cpu=x64 --libc=glibc && zip -qr ../package.zip .)
+az functionapp deployment source config-zip -g rso-photos-rg -n <name from terraform output> --src package.zip
+```
 
 Branches: work goes to `dev`, `main` is the released state.
